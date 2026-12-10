@@ -1645,7 +1645,6 @@ class LanguageBuildTests(unittest.TestCase):
                             [expected],
                         )
                         validate.assert_any_call([expected.split("=", 1)[0]], "--language")
-                        models = [item for item in fragment if item.startswith("CONFIG_SR_WN_")]
                         board_build = board_configs[(variant["board"], variant["name"])]
                         requested_wake_word = board_build.get("wake_word")
                         if requested_wake_word is None:
@@ -1657,7 +1656,17 @@ class LanguageBuildTests(unittest.TestCase):
                         _, expected_wake_word_options, expected_wake_word_symbols = (
                             build._wake_word_sdkconfig_options(requested_wake_word, target)
                         )
-                        self.assertEqual(models, expected_wake_word_options)
+                        wake_word_options = [
+                            item for item in fragment
+                            if item.startswith((
+                                "CONFIG_WAKE_WORD_DISABLED=",
+                                "CONFIG_USE_ESP_WAKE_WORD=",
+                                "CONFIG_USE_AFE_WAKE_WORD=",
+                                "CONFIG_USE_CUSTOM_WAKE_WORD=",
+                                "CONFIG_SR_WN_",
+                            ))
+                        ]
+                        self.assertEqual(wake_word_options, expected_wake_word_options)
                         if expected_wake_word_options:
                             validate.assert_any_call(expected_wake_word_symbols, "--wake-word")
                         else:
