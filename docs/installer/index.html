@@ -20,7 +20,7 @@
 <body>
   <main>
     <h1>Xiaozhi AIコンパニオンキット</h1>
-    <p>XIAO ESP32-C6用の完成済みファームウェアを書き込みます。開発環境のインストールやファームウェアのダウンロードは不要です。</p>
+    <p>XIAO ESP32-C6用のファームウェアを書き込みます。開発環境のインストールやファームウェアの手動ダウンロードは不要です。</p>
 
     <section class="panel">
       <h2>書き込み前の準備</h2>
@@ -29,7 +29,7 @@
         <li>XIAO ESP32-C6とPCを、データ通信対応USBケーブルで接続してください。</li>
         <li>可能であれば、キットを組み立てる前にマイコン単体で書き込んでください。</li>
       </ul>
-      <p class="warning"><strong>注意：</strong>新規インストールではフラッシュ消去を伴う場合があります。保存済みのWi-Fi設定などが初期化される可能性があります。書き込み中はUSBケーブルを抜かないでください。</p>
+      <p class="warning"><strong>注意：</strong>新規インストールではフラッシュ消去を伴う場合があります。保存済みの設定が初期化される可能性があります。書き込み中はUSBケーブルを抜かないでください。</p>
     </section>
 
     <section class="panel">
@@ -41,7 +41,7 @@
         <span slot="not-allowed">安全なHTTPS接続が必要です。このページをHTTPSで開いてください。</span>
       </esp-web-install-button>
       <p class="muted">対象：Seeed Studio XIAO ESP32-C6 / ESP32-C6 / 4 MB Flash</p>
-      <p class="muted">ファームウェアはこのページに紐づく固定バイナリを使用します。バージョン情報はインストール確認画面に表示されます。</p>
+      <p class="muted">このページに登録された固定バイナリを書き込みます。バージョンはインストール確認画面で確認できます。</p>
     </section>
 
     <section class="panel">
@@ -49,9 +49,9 @@
       <ol>
         <li>書き込み完了の表示を確認してから、ボードを再起動します。</li>
         <li>OLEDと音声入出力の起動を確認します。</li>
-        <li>本体の案内に従ってWi-FiとXiaozhiサービスの初期設定を行います。</li>
+        <li>本体の案内に従ってWi-Fiとサービスの初期設定を行います。</li>
       </ol>
-      <p class="muted">Wi-Fi設定やサーバーアカウントの登録方法は、購入者向け説明書を確認してください。</p>
+      <p class="muted">初期設定で困った場合は、<a href="https://github.com/downtheline0141/xiaozhi-c6-companion">GitHubの説明書・ソースコード</a>を確認してください。</p>
     </section>
 
     <p class="muted">非公式の個人開発プロジェクトです。XiaozhiおよびSeeed Studioの公式製品・認定品・提携品ではありません。</p>
@@ -63,11 +63,11 @@
       .then((response) => {
         if (!response.ok) throw new Error("Firmware binary is not published");
         installer.hidden = false;
-        status.textContent = "配布用ファームウェアを確認しました。Installボタンから書き込めます。";
+        status.textContent = "ファームウェアを確認しました。Installボタンから書き込めます。";
       })
       .catch(() => {
         installer.hidden = true;
-        status.textContent = "配布用ファームウェアはまだ準備されていません。公開後、このページから直接書き込めます。";
+        status.textContent = "ファームウェアはまだ公開されていません。公開後、このページから直接書き込めます。";
       });
   </script>
 </body>
