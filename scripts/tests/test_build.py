@@ -1602,9 +1602,17 @@ class LanguageBuildTests(unittest.TestCase):
         ):
             yield prepare, configure, validate
 
-    def test_all_variants_default_to_english_and_accept_every_language(self):
+    def test_all_variants_default_to_japanese_and_accept_every_language(self):
         with contextlib.redirect_stderr(io.StringIO()):
             variants = build._collect_variants(idf_version=(6, 1, 0))
+        board_configs = {}
+        for variant in variants:
+            config_path = ROOT / "main/boards" / variant["board"] / "config.json"
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            board_configs[(variant["board"], variant["name"])] = next(
+                item for item in build._get_builds_for_idf(config, (6, 1, 0))
+                if item["name"] == variant["name"]
+            )
         cmake = (ROOT / "main/CMakeLists.txt").read_text(encoding="utf-8")
         language_options = {
             locale: f"CONFIG_LANGUAGE_{symbol}=y"
@@ -1631,27 +1639,40 @@ class LanguageBuildTests(unittest.TestCase):
                         target, fragment, name, _ = configure.call_args.args
                         self.assertEqual(target, variant["target"])
                         self.assertEqual(name, variant["name"])
-                        expected = language_options["en-US" if language is None else language]
+                        expected = language_options["ja-JP" if language is None else language]
                         self.assertEqual(
                             [item for item in fragment if item.startswith("CONFIG_LANGUAGE_")],
                             [expected],
                         )
                         validate.assert_any_call([expected.split("=", 1)[0]], "--language")
-                        models = [item for item in fragment if item.startswith("CONFIG_SR_WN_")]
-                        if variant["wake_word_supported"]:
-                            chinese = language in {"zh-CN", "zh-TW"}
-                            if target in {"esp32c3", "esp32c5", "esp32c6"}:
-                                model = "WN9S_NIHAOXIAOZHI" if chinese else "WN9S_HIESP"
-                            else:
-                                model = "WN9_NIHAOXIAOZHI_TTS" if chinese else "WN9_HIESP"
-                            self.assertEqual(models, [f"CONFIG_SR_WN_{model}=y"])
-                            validate.assert_any_call(
-                                ["CONFIG_USE_AFE_WAKE_WORD" if target in {"esp32s3", "esp32s31", "esp32p4"}
-                                 else "CONFIG_USE_ESP_WAKE_WORD", f"CONFIG_SR_WN_{model}"],
-                                "--wake-word",
+                        board_build = board_configs[(variant["board"], variant["name"])]
+                        requested_wake_word = board_build.get("wake_word")
+                        if requested_wake_word is None:
+                            requested_wake_word = (
+                                "nihaoxiaozhi"
+                                if variant["wake_word_supported"] and language in {"zh-CN", "zh-TW"}
+                                else "hiesp" if variant["wake_word_supported"] else "disabled"
                             )
+                        _, expected_wake_word_options, expected_wake_word_symbols = (
+                            build._wake_word_sdkconfig_options(requested_wake_word, target)
+                        )
+                        expected_wake_word_options = build._merge_sdkconfig_options(
+                            [], expected_wake_word_options
+                        )
+                        wake_word_options = [
+                            item for item in fragment
+                            if item.startswith((
+                                "CONFIG_WAKE_WORD_DISABLED=",
+                                "CONFIG_USE_ESP_WAKE_WORD=",
+                                "CONFIG_USE_AFE_WAKE_WORD=",
+                                "CONFIG_USE_CUSTOM_WAKE_WORD=",
+                                "CONFIG_SR_WN_",
+                            ))
+                        ]
+                        self.assertEqual(wake_word_options, expected_wake_word_options)
+                        if expected_wake_word_options:
+                            validate.assert_any_call(expected_wake_word_symbols, "--wake-word")
                         else:
-                            self.assertEqual(models, [])
                             self.assertIn("CONFIG_WAKE_WORD_DISABLED=y", fragment)
                             validate.assert_any_call(["CONFIG_WAKE_WORD_DISABLED"], "--wake-word")
 
@@ -1661,7 +1682,7 @@ class LanguageBuildTests(unittest.TestCase):
             self.mock_idf() as (_, configure, validate),
         ):
             for args, expected in (
-                ([], "CONFIG_LANGUAGE_EN_US=y"),
+                ([], "CONFIG_LANGUAGE_JA_JP=y"),
                 (["--language", "ZH_cn"], "CONFIG_LANGUAGE_ZH_CN=y"),
             ):
                 with self.subTest(args=args):

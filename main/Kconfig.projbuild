@@ -460,6 +460,9 @@ choice BOARD_TYPE
     config BOARD_TYPE_SEEED_STUDIO_SENSECAP_WATCHER
         bool "Seeed Studio SenseCAP Watcher"
         depends on IDF_TARGET_ESP32S3
+    config BOARD_TYPE_SEEED_XIAO_ESP32_C6
+        bool "Seeed Studio XIAO ESP32-C6"
+        depends on IDF_TARGET_ESP32C6
     config BOARD_TYPE_SEEED_XIAO_ESP32S3_RESPEAKER_XVF3800
         bool "Seeed XIAO ESP32-S3 + ReSpeaker XVF3800 USB 4-Mic Array"
         depends on IDF_TARGET_ESP32S3
@@ -486,9 +489,6 @@ choice BOARD_TYPE
         depends on IDF_TARGET_ESP32C5
     config BOARD_TYPE_WAVESHARE_ESP32_C6_EPAPER_1_54
         bool "Waveshare ESP32-C6-e-Paper-1.54"
-        depends on IDF_TARGET_ESP32C6
-    config BOARD_TYPE_SEEED_XIAO_ESP32_C6
-        bool "Seeed Studio XIAO ESP32-C6"
         depends on IDF_TARGET_ESP32C6
     config BOARD_TYPE_WAVESHARE_ESP32_C6_LCD_0_85
         bool "Waveshare ESP32-C6-LCD-0.85"

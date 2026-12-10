@@ -95,6 +95,8 @@ cd xiaozhi-c6-companion
 python scripts/build.py seeed/xiao-esp32-c6 --name xiao-esp32-c6
 ```
 
+Japanese (`ja-JP`) is the default firmware language. To build another language, pass `--language LOCALE`.
+
 ### Flash over USB
 
 Connect the board to your PC and specify its serial port:

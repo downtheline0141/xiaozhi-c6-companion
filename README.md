@@ -95,6 +95,8 @@ cd xiaozhi-c6-companion
 python scripts/build.py seeed/xiao-esp32-c6 --name xiao-esp32-c6
 ```
 
+既定のファームウェア言語は日本語（`ja-JP`）です。別の言語を使う場合は `--language LOCALE` で指定できます。
+
 ### USB書き込み
 
 XIAO ESP32-C6をUSBでPCに接続し、シリアルポートを指定します。
