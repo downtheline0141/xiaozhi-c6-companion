@@ -1,49 +1,56 @@
-# 固定バイナリ方式のブラウザ書き込み
+# ブラウザ書き込みページ
 
-## 購入者側の動作
+このページでは、XIAO ESP32-C6に完成済みファームウェアを書き込めます。購入者側でESP-IDFなどの開発環境を用意する必要はありません。
 
-1. 購入者はGitHub Pagesのインストールページを開く。
-2. XIAO ESP32-C6をUSB接続し、Installボタンを押す。
-3. シリアルポートを選択する。
-4. ページに紐づいた固定manifestが指定する完成済みmerged binaryを、そのまま書き込む。
+## 購入者向けの使い方
 
-購入者によるファームウェアのダウンロード、ビルド、バージョン選択は不要。
+1. PC版ChromeまたはEdgeで [書き込みページ](https://downtheline0141.github.io/xiaozhi-c6-companion/installer/) を開きます。
+2. XIAO ESP32-C6をデータ通信対応USBケーブルでPCに接続します。
+3. Installを押し、シリアルポートを選択します。
+4. 表示された確認画面に従って書き込みを開始します。
+5. 完了後にボードを再起動し、OLED・音声入出力の起動を確認します。
+6. 本体の案内に従ってWi-Fiとサービスの初期設定を行います。
 
-## 配布ファイルの配置
+## 配布ファイル
 
-- `docs/installer/manifest.json`：書き込み対象とバージョンを定義する固定manifest
-- `docs/installer/firmware/merged-binary.bin`：完成済みファームウェア（merged binary）
+- `manifest.json`：書き込み対象のチップ、バージョン、バイナリ位置を定義します。
+- `firmware/merged-binary.bin`：XIAO ESP32-C6向けの完成済みmerged binaryです。
 
-manifest内のバイナリパスは相対パスである。GitHub Pages上ではmanifestと同じディレクトリ配下から取得される。
+manifestのバイナリパスは相対パス、書き込みoffsetは `0` です。
 
-## ファームウェア更新時
+## ファームウェアを更新するとき
 
-1. 開発者が最終版をビルドし、実機検証とライセンス確認を完了する。
-2. `build/merged-binary.bin` を `docs/installer/firmware/merged-binary.bin` にコピーしてForkへcommit/pushする。
-3. `manifest.json` の `version` を更新する。
-4. GitHub Pagesの反映後、公開URLからインストールできることを確認する。
+1. Forkの最新ソースからファームウェアをビルドします。
+2. 実機で起動、表示、音声入出力、Wi-Fi設定を確認します。
+3. 配布するmerged binaryを `firmware/merged-binary.bin` に配置します。
+4. `manifest.json` の `version` を更新します。
+5. GitHub Pagesへ反映された後、公開URLからインストールできることを確認します。
+6. 配布したバイナリのSHA-256と、ビルド元commitを記録します。
 
-購入者向けURLは固定のままでよい。ファームウェア更新時は配布バイナリとmanifestだけを更新する。
+購入者向けURLは固定です。更新時はバイナリとmanifestを差し替えます。
 
-## GitHub Pages設定
+## GitHub Pagesの設定
 
-1. GitHubリポジトリの **Settings → Pages** を開く。
-2. Sourceを **Deploy from a branch** にする。
-3. Branchを `main)、フォルダを `/docs` に設定する。
-4. 公開URL：`https://downtheline0141.github.io/xiaozhi-c6-companion/installer/`
+1. GitHubリポジトリの **Settings → Pages** を開きます。
+2. Sourceを **Deploy from a branch** にします。
+3. Branchを `main`、フォルダを `/docs` に設定します。
+4. 公開URLは `https://downtheline0141.github.io/xiaozhi-c6-companion/installer/` です。
 
-## 現在の未完了事項
+## 公開前の確認
 
-- [ ] 最終版merged binaryを `firmware/merged-binary.bin` に配置する。
-- [ ] manifestの仮バージョン `0.0.0-unreleased` を正式なバージョンに変更する。
-- [ ] GitHub Pagesを有効化する。
-- [ ] Windows + Chrome / EdgeとXIAO ESP32-C6実機で、ポート選択から書き込み・再起動まで試験する。
-- [ ] 配布バイナリのSHA-256を算出し、配布記録へ残す。
+- [ ] 配布するバイナリがXIAO ESP32-C6 / 4 MB Flash向けである。
+- [ ] 実機で書き込みと起動を確認した。
+- [ ] `manifest.json` のバージョンとバイナリが一致している。
+- [ ] WindowsのChromeとEdgeでポート選択・書き込みを確認した。
+- [ ] GitHub Pagesからmanifestとバイナリを取得できる。
+- [ ] SHA-256とビルド元commitを記録した。
 
 ## 注意
 
-- ESP Web ToolsはHTTPSとWeb Serial対応ブラウザを必要とする。スマートフォンやiOSのブラウザではなく、PC版Chrome/Edgeを案内する。
-- ESP-IDF v4以降のESP32ファームウェアはmerged binaryを使用する。manifestのoffsetは0。
-- 4 MB Flash構成はOTA用アプリスロットを持たないため、更新は引き続きUSB書き込みで行う。
-- 権利・再配布条件が未確認のモデルや音声素材が含まれる間は、公開配布しない。
-- ESP Web Toolsの公式説明：https://esphome.github.io/esp-web-tools/
+- PC版ChromeまたはEdgeとHTTPS接続が必要です。
+- USBケーブルはデータ通信に対応している必要があります。
+- 新規インストール時はフラッシュ消去を伴う場合があります。
+- 4 MB Flash構成にはOTA用アプリスロットがないため、更新もUSB経由で行います。
+- 書き込み中はUSBケーブルを抜かないでください。
+
+ESP Web Tools: https://esphome.github.io/esp-web-tools/

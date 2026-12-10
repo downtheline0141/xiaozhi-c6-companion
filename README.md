@@ -2,9 +2,15 @@
 
 Seeed Studio XIAO ESP32-C6を使った、XiaozhiベースのDIY音声AIコンパニオンキットです。マイクで音声を入力し、Wi-Fi経由で音声AIサービスと接続して、スピーカーから応答します。128×64 OLEDにはキャラクターを表示します。
 
-本リポジトリでは、XIAO ESP32-C6向けのハードウェア構成、配線、ファームウェアのビルド・書き込み方法をまとめています。
+このリポジトリでは、XIAO ESP32-C6向けのハードウェア構成、配線、ファームウェア、書き込み方法を公開しています。
 
 > 本プロジェクトは非公式の個人開発プロジェクトです。XiaozhiおよびSeeed Studioの公式製品・認定品・提携品ではありません。
+
+## このプロジェクトについて
+
+個人で試作・改造した内容を公開しています。気軽に参考にしたり、自分の環境に合わせて改造したり、別の作品づくりに活用してください。
+
+利用・再配布の際は、リポジトリ内のLICENSEおよび各コンポーネントに付属するライセンス・著作権表示に従ってください。細かな構成や変更点はソースコードを確認してください。
 
 ## 主な機能
 
@@ -48,7 +54,23 @@ Wake Wordの画面表示は「ハイ・レイシン」としています。こ�
 - スピーカーはMAX98357Aの `SPK+` と `SPK-` の間に接続してください。`SPK-` をGNDに接続しないでください。
 - 通電前に各モジュールの電源・GND・信号線を確認してください。
 
-## 開発環境
+## かんたん書き込み（ブラウザ）
+
+開発環境を用意せずに書き込めるよう、ブラウザ用インストールページを用意しています。
+
+**[ファームウェア書き込みページ](https://downtheline0141.github.io/xiaozhi-c6-companion/installer/)**
+
+1. PC版ChromeまたはEdgeでページを開きます。
+2. XIAO ESP32-C6をデータ通信対応USBケーブルでPCに接続します。
+3. Installを押し、表示されたシリアルポートを選択します。
+4. 画面の案内に従って書き込みます。
+5. 起動後、本体の案内に従ってWi-Fiなどを初期設定します。
+
+※完成済みファームウェアをインストーラに配置した後に利用できます。バイナリ公開前は書き込みボタンが有効になりません。スマートフォンやiOSのブラウザではなく、PC版Chrome / Edgeを使用してください。
+
+## 自分でビルドする場合
+
+### 開発環境
 
 - ESP-IDF v6.0.1以降
 - ESP-IDFが要求するバージョンのPython
@@ -57,7 +79,7 @@ Wake Wordの画面表示は「ハイ・レイシン」としています。こ�
 
 Arduino framework / PlatformIOではなくESP-IDFを使用します。依存コンポーネントはESP-IDF Component Managerで管理されます。
 
-## ビルド
+### ビルド手順
 
 1. ESP-IDF v6.0.1以降をインストールし、ターミナルでESP-IDF環境を有効にします。
 2. リポジトリを取得します。
@@ -73,11 +95,9 @@ cd xiaozhi-c6-companion
 python scripts/build.py seeed/xiao-esp32-c6 --name xiao-esp32-c6
 ```
 
-ボード設定により、ESP32-C6、4 MB Flash、日本語ロケール（ja-JP）、Wake Wordモデル `wn9s_hilexin` が選択されます。
+### USB書き込み
 
-## 書き込み
-
-XIAO ESP32-C6をUSBでPCに接続し、シリアルポートを確認します。
+XIAO ESP32-C6をUSBでPCに接続し、シリアルポートを指定します。
 
 ```sh
 idf.py -p PORT flash monitor
@@ -85,18 +105,7 @@ idf.py -p PORT flash monitor
 
 `PORT` は実際のポート名（例：Windowsでは `COM12`）に置き換えてください。別ボード・別パーティション構成向けのファームウェアを書き込まないでください。
 
-この4 MBパーティション構成にはOTA用の2つ目のアプリ領域がありません。ファームウェアの更新はUSBシリアル経由で行います。
-
-### ブラウザからの書き込み
-
-購入者向けのブラウザ書き込みページを `docs/installer/` に用意しています。GitHub Pagesを `main` ブランチの `/docs` から公開すると、次のURLで利用できます。
-
-`https://downtheline0141.github.io/xiaozhi-c6-companion/installer/`
-
-- PC版ChromeまたはEdgeと、データ通信対応USBケーブルが必要です。
-- 完成済みのmerged binaryをあらかじめ配置し、購入者はブラウザから直接書き込みます。購入者側でのダウンロードやビルドは不要です。
-- 配布バイナリは `docs/installer/firmware/merged-binary.bin`、固定manifestは `docs/installer/manifest.json` に置きます。現在は正式バイナリ未配置のため、まだ書き込みには使用できません。
-- 詳細は [ブラウザ書き込みページの公開・運用手順](docs/installer/README.md) と [販売前チェックリスト](docs/installer/SELLER_QA_CHECKLIST.md) を参照してください。
+この4 MBパーティション構成にはOTA用の2つ目のアプリ領域がありません。ファームウェアの更新はUSB経由で行います。
 
 ## トラブルシューティング
 
@@ -106,26 +115,10 @@ idf.py -p PORT flash monitor
 - **音声が出ない：** MAX98357AのDIN、BCLK、LRC、電源、スピーカー接続を確認してください。スピーカーはSPK+/SPK-間に接続します。
 - **Wi-Fiやサービスに接続できない：** 初回起動時の案内に従ってWi-Fiを設定し、ネットワークとサービス側の設定を確認してください。
 
-## 開発状況
-
-- ESP-IDF 6.0.1でビルド成功。
-- XIAO ESP32-C6実機への書き込みと基本動作を確認済み。
-- フォント変更を含む従来ファームウェアの実機テストは完了し、ユーザー報告では問題なし。
-- Wake Word表示のカタカナ化はソースへ反映済み。ただし、この変更を含むファームウェアの再ビルド・実機確認は未実施。
-
-## ライセンス・第三者素材
-
-このForkは [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) をベースにしています。上流リポジトリのトップレベルライセンスはMITですが、ファームウェアに含まれるすべてのモデル、音声素材、フォント、ライブラリ、商標、クラウドサービスが一律に許諾されるわけではありません。
-
-- [FIRMWARE_LICENSE_AUDIT.md](FIRMWARE_LICENSE_AUDIT.md)：調査範囲、確認根拠、未解決事項
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三者コンポーネント・素材の通知情報
-- [firmware_license_inventory.csv](firmware_license_inventory.csv)：コンポーネント・素材の一覧と確認状況
-
-日本語OGG音声素材の権利・再配布条件、WakeNetモデルのバイナリへの組み込み・再配布条件、一部依存コンポーネントの正確なライセンス通知は未確認または追加確認が必要です。**現時点で、ファームウェア全体の商用再配布・キット販売に必要な権利確認が完了したとはしていません。** 販売・バイナリ配布前に監査資料の未解決事項を確認してください。
-
 ## 関連リンク
 
-- 上流プロジェクト：[78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
-- ESP-SR：[espressif/esp-sr](https://github.com/espressif/esp-sr)
-- ボード固有の設定：[main/boards/seeed/xiao-esp32-c6](main/boards/seeed/xiao-esp32-c6)
-- English README：[README_en.md](README_en.md)
+- [ソースコード・開発履歴](https://github.com/downtheline0141/xiaozhi-c6-companion)
+- [ブラウザ書き込みページ](https://downtheline0141.github.io/xiaozhi-c6-companion/installer/)
+- [上流プロジェクト：78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
+- [第三者コンポーネントの通知](THIRD_PARTY_NOTICES.md)
+- [English README](README_en.md)

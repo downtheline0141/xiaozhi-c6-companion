@@ -2,9 +2,15 @@
 
 A DIY voice-AI companion kit based on Xiaozhi and the Seeed Studio XIAO ESP32-C6. It captures speech through a microphone, connects to a voice-AI service over Wi-Fi, and plays responses through a speaker. A 128×64 OLED displays the character.
 
-This repository documents the XIAO ESP32-C6 hardware configuration, wiring, firmware build, and flashing procedure.
+This repository shares the XIAO ESP32-C6 hardware configuration, wiring, firmware, and flashing instructions.
 
-> This is an unofficial community project. It is not an official, certified, or affiliated product of Xiaozhi or Seeed Studio.
+> This is an unofficial personal project. It is not an official, certified, or affiliated product of Xiaozhi or Seeed Studio.
+
+## About this project
+
+This is a personal build shared openly. Feel free to explore it, use it as a reference, adapt it for your own setup, or build something new from it.
+
+When reusing or redistributing materials, follow the repository LICENSE and the license and copyright notices included with individual components. Check the source when you need implementation details.
 
 ## Features
 
@@ -48,7 +54,23 @@ The USB cable and power supply should be provided separately. Module appearance 
 - Connect the speaker between the MAX98357A `SPK+` and `SPK-` outputs. Do not connect `SPK-` to GND.
 - Check module power, ground, and signal wiring before applying power.
 
-## Development environment
+## Easy flashing (browser)
+
+A browser-based installer is provided so you can flash the board without setting up a development environment.
+
+**[Open the firmware installer](https://downtheline0141.github.io/xiaozhi-c6-companion/installer/)**
+
+1. Open the page in desktop Chrome or Edge.
+2. Connect the XIAO ESP32-C6 using a USB data cable.
+3. Click Install and select the serial port.
+4. Follow the prompts to flash the firmware.
+5. After boot, follow the on-device instructions to configure Wi-Fi and the service.
+
+The installer becomes available once a prebuilt firmware binary has been published. Use desktop Chrome or Edge; mobile browsers and iOS are not supported by Web Serial.
+
+## Build from source
+
+### Requirements
 
 - ESP-IDF v6.0.1 or later
 - Python version required by ESP-IDF
@@ -57,7 +79,7 @@ The USB cable and power supply should be provided separately. Module appearance 
 
 This project uses ESP-IDF, not Arduino or PlatformIO. Dependencies are managed by the ESP-IDF Component Manager.
 
-## Build
+### Build
 
 1. Install ESP-IDF v6.0.1 or later and activate its environment.
 2. Clone the repository:
@@ -73,11 +95,9 @@ cd xiaozhi-c6-companion
 python scripts/build.py seeed/xiao-esp32-c6 --name xiao-esp32-c6
 ```
 
-The board configuration selects ESP32-C6, 4 MB flash, the Japanese locale (ja-JP), and the `wn9s_hilexin` wake-word model.
+### Flash over USB
 
-## Flash
-
-Connect the XIAO ESP32-C6 to your PC over USB and identify its serial port.
+Connect the board to your PC and specify its serial port:
 
 ```sh
 idf.py -p PORT flash monitor
@@ -85,7 +105,7 @@ idf.py -p PORT flash monitor
 
 Replace `PORT` with the actual port name (for example, `COM12` on Windows). Do not flash firmware built for a different board or partition layout.
 
-The 4 MB partition layout does not include a second application slot for OTA updates. Firmware updates are performed over USB serial.
+The 4 MB partition layout does not include a second application slot for OTA updates. Firmware updates are performed over USB.
 
 ## Troubleshooting
 
@@ -95,26 +115,10 @@ The 4 MB partition layout does not include a second application slot for OTA upd
 - **No audio output:** Check MAX98357A DIN, BCLK, LRC, power, and speaker wiring. The speaker must be connected across SPK+ and SPK-.
 - **Cannot connect to Wi-Fi or the service:** Follow the first-boot prompts to configure Wi-Fi, then verify network connectivity and service-side settings.
 
-## Development status
+## Links
 
-- Build completed with ESP-IDF 6.0.1.
-- Firmware flashed to a physical XIAO ESP32-C6 and basic operation tested.
-- The earlier firmware including the font changes was tested on hardware without issues, according to the user's report.
-- The katakana wake-word display change is now in source, but a firmware rebuild and hardware verification including this change are still pending.
-
-## License and third-party materials
-
-This fork is based on [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32). The upstream repository's top-level license is MIT, but it does not automatically grant rights to every model, sound asset, font, library, trademark, or cloud service included or used by the firmware.
-
-- [FIRMWARE_LICENSE_AUDIT.md](FIRMWARE_LICENSE_AUDIT.md): audit scope, evidence, and unresolved items
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): third-party component and asset notices
-- [firmware_license_inventory.csv](firmware_license_inventory.csv): component/material inventory and review status
-
-The rights and redistribution terms for Japanese OGG sound assets, binary embedding and redistribution terms for the WakeNet model, and exact notices for some dependencies remain unverified or require further confirmation. **This project does not claim that all rights required for commercial redistribution of the complete firmware or sale of a kit have been cleared.** Review the unresolved items in the audit before distributing binaries or selling kits.
-
-## Related links
-
-- Upstream project: [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
-- ESP-SR: [espressif/esp-sr](https://github.com/espressif/esp-sr)
-- Board-specific configuration: [main/boards/seeed/xiao-esp32-c6](main/boards/seeed/xiao-esp32-c6)
-- 日本語README: [README.md](README.md)
+- [Source code and development history](https://github.com/downtheline0141/xiaozhi-c6-companion)
+- [Browser firmware installer](https://downtheline0141.github.io/xiaozhi-c6-companion/installer/)
+- [Upstream project: 78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [日本語README](README.md)
