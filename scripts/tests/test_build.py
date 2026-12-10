@@ -1602,7 +1602,7 @@ class LanguageBuildTests(unittest.TestCase):
         ):
             yield prepare, configure, validate
 
-    def test_all_variants_default_to_english_and_accept_every_language(self):
+    def test_all_variants_default_to_japanese_and_accept_every_language(self):
         with contextlib.redirect_stderr(io.StringIO()):
             variants = build._collect_variants(idf_version=(6, 1, 0))
         cmake = (ROOT / "main/CMakeLists.txt").read_text(encoding="utf-8")
@@ -1631,7 +1631,7 @@ class LanguageBuildTests(unittest.TestCase):
                         target, fragment, name, _ = configure.call_args.args
                         self.assertEqual(target, variant["target"])
                         self.assertEqual(name, variant["name"])
-                        expected = language_options["en-US" if language is None else language]
+                        expected = language_options["ja-JP" if language is None else language]
                         self.assertEqual(
                             [item for item in fragment if item.startswith("CONFIG_LANGUAGE_")],
                             [expected],
@@ -1661,7 +1661,7 @@ class LanguageBuildTests(unittest.TestCase):
             self.mock_idf() as (_, configure, validate),
         ):
             for args, expected in (
-                ([], "CONFIG_LANGUAGE_EN_US=y"),
+                ([], "CONFIG_LANGUAGE_JA_JP=y"),
                 (["--language", "ZH_cn"], "CONFIG_LANGUAGE_ZH_CN=y"),
             ):
                 with self.subTest(args=args):
