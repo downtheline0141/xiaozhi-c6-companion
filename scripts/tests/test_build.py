@@ -1656,6 +1656,9 @@ class LanguageBuildTests(unittest.TestCase):
                         _, expected_wake_word_options, expected_wake_word_symbols = (
                             build._wake_word_sdkconfig_options(requested_wake_word, target)
                         )
+                        expected_wake_word_options = build._merge_sdkconfig_options(
+                            [], expected_wake_word_options
+                        )
                         wake_word_options = [
                             item for item in fragment
                             if item.startswith((
