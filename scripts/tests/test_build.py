@@ -1605,6 +1605,14 @@ class LanguageBuildTests(unittest.TestCase):
     def test_all_variants_default_to_japanese_and_accept_every_language(self):
         with contextlib.redirect_stderr(io.StringIO()):
             variants = build._collect_variants(idf_version=(6, 1, 0))
+        board_configs = {}
+        for variant in variants:
+            config_path = ROOT / "main/boards" / variant["board"] / "config.json"
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            board_configs[(variant["board"], variant["name"])] = next(
+                item for item in build._get_builds_for_idf(config, (6, 1, 0))
+                if item["name"] == variant["name"]
+            )
         cmake = (ROOT / "main/CMakeLists.txt").read_text(encoding="utf-8")
         language_options = {
             locale: f"CONFIG_LANGUAGE_{symbol}=y"
@@ -1638,20 +1646,21 @@ class LanguageBuildTests(unittest.TestCase):
                         )
                         validate.assert_any_call([expected.split("=", 1)[0]], "--language")
                         models = [item for item in fragment if item.startswith("CONFIG_SR_WN_")]
-                        if variant["wake_word_supported"]:
-                            chinese = language in {"zh-CN", "zh-TW"}
-                            if target in {"esp32c3", "esp32c5", "esp32c6"}:
-                                model = "WN9S_NIHAOXIAOZHI" if chinese else "WN9S_HIESP"
-                            else:
-                                model = "WN9_NIHAOXIAOZHI_TTS" if chinese else "WN9_HIESP"
-                            self.assertEqual(models, [f"CONFIG_SR_WN_{model}=y"])
-                            validate.assert_any_call(
-                                ["CONFIG_USE_AFE_WAKE_WORD" if target in {"esp32s3", "esp32s31", "esp32p4"}
-                                 else "CONFIG_USE_ESP_WAKE_WORD", f"CONFIG_SR_WN_{model}"],
-                                "--wake-word",
+                        board_build = board_configs[(variant["board"], variant["name"])]
+                        requested_wake_word = board_build.get("wake_word")
+                        if requested_wake_word is None:
+                            requested_wake_word = (
+                                "nihaoxiaozhi"
+                                if variant["wake_word_supported"] and language in {"zh-CN", "zh-TW"}
+                                else "hiesp" if variant["wake_word_supported"] else "disabled"
                             )
+                        _, expected_wake_word_options, expected_wake_word_symbols = (
+                            build._wake_word_sdkconfig_options(requested_wake_word, target)
+                        )
+                        self.assertEqual(models, expected_wake_word_options)
+                        if expected_wake_word_options:
+                            validate.assert_any_call(expected_wake_word_symbols, "--wake-word")
                         else:
-                            self.assertEqual(models, [])
                             self.assertIn("CONFIG_WAKE_WORD_DISABLED=y", fragment)
                             validate.assert_any_call(["CONFIG_WAKE_WORD_DISABLED"], "--wake-word")
 
